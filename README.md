@@ -51,6 +51,7 @@ DASHBOARD_TRAEFIK=
 YOUR_DOMAIN=
 IP_FOR_DASHBOARD_ACCESS=
 PROVIDER_API_TOKEN=
+YOUR_WHITELIST=
 ```
 
 ### DNS provider: токен и переменные окружения
