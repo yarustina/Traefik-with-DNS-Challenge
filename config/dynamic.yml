@@ -1,0 +1,47 @@
+http:
+  routers:
+    example_service:
+      entryPoints: [websecure]
+      rule: "Host(`example.com`)"
+      service: example_service
+      tls:
+        certResolver: le
+
+    catchall-websecure:
+      entryPoints: [websecure]
+      rule: "HostRegexp(`{host:.+}`) || PathPrefix(`/`)"
+      priority: 1
+      service: fallback-service
+      middlewares: [rate-limit]
+      tls: {}
+
+    catchall-web:
+      entryPoints: [web]
+      rule: "HostRegexp(`{host:.+}`) || PathPrefix(`/`)"
+      priority: 1
+      service: fallback-service
+      middlewares: [rate-limit]
+
+  services:
+    example_service:
+      loadBalancer:
+        passHostHeader: true
+        servers:
+          - url: "http://example_service_container:80"
+
+    fallback-service:
+      loadBalancer:
+        passHostHeader: true
+        servers:
+          - url: "http://fallback-endpoint:8080"
+
+  middlewares:
+    rate-limit:
+      rateLimit:
+        average: 5
+        burst: 20
+
+    whitelist:
+      ipAllowList:
+        sourceRange:
+          - "172.16.0.0/12"
